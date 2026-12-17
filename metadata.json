@@ -1,0 +1,6 @@
+{
+  "name": "OncoAxis Pan-Cancer Explorer",
+  "description": "Dynamic pan-cancer multi-omics and gene-miRNA regulatory axis analysis platform across TCGA, GTEx, cBioPortal, STRING, and g:Profiler.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

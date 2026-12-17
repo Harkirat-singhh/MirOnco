@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: oncoaxis-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - ONCOAXIS_CACHE_DIR=/tmp/oncoaxis_cache
+    volumes:
+      - oncoaxis_cache:/tmp/oncoaxis_cache
+    restart: unless-stopped
+
+  frontend:
+    image: node:20-alpine
+    container_name: oncoaxis-frontend
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "3000:3000"
+    command: sh -c "npm ci && npm run dev"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  oncoaxis_cache:
