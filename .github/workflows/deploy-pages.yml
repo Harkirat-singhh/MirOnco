@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - master
   workflow_dispatch:
 
 permissions:
@@ -22,25 +23,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci || npm install
+          else
+            npm install
+          fi
 
-      - name: Typecheck and build production bundle
+      - name: Typecheck and run unit tests
         run: |
           npm run lint
-          npm run build
+          npx vitest run src/__tests__/bioinformatics.test.ts
 
-      - name: Configure relative base for GitHub Pages
+      - name: Build production bundle for GitHub Pages
         run: |
-          if [ -n "${{ github.event.repository.name }}" ]; then
-            npx vite build --base="/${{ github.event.repository.name }}/"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          if [[ "$REPO_NAME" == *.github.io ]] || [ -z "$REPO_NAME" ]; then
+            npx vite build --base="/"
+          else
+            npx vite build --base="/$REPO_NAME/"
           fi
+          cp dist/index.html dist/404.html
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
